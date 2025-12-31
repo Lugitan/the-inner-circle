@@ -1,0 +1,160 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+model Game {
+  id         String   @id @default(cuid())
+  title      String
+  status     String   @default("lobby") // 'lobby' | 'running' | 'counting' | 'results' | 'endgame' | 'finished'
+  configJson Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  rounds    Round[]
+  players   Player[]
+  eventLogs EventLog[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Player {
+  id              String   @id @default(cuid())
+  gameId          String
+  game            Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  name            String
+  status          String   @default("in") // 'in' | 'outer'
+  reentryAttempts Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  votes               Vote[]
+  actions             OuterAction[]
+  protections         Protection[]
+  challengeAttempts   ChallengeAttempt[]
+  moderatedChallenges ChallengeAttempt[] @relation("moderator")
+  targetedChallenges  ChallengeAttempt[] @relation("target")
+
+  @@index([gameId])
+  @@index([status])
+}
+
+model Round {
+  id          String    @id @default(cuid())
+  gameId      String
+  game        Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  index       Int
+  startAt     DateTime
+  endAt       DateTime?
+  state       String    @default("social") // 'social' | 'voting' | 'counting' | 'results' | 'endgame'
+  seed        String? // server RNG seed (Blocks/TeamSplit)
+  blocksCount Int       @default(0)
+  createdAt   DateTime  @default(now())
+
+  votes             Vote[]
+  actions           OuterAction[]
+  protections       Protection[]
+  challengeAttempts ChallengeAttempt[]
+  reentryDecision   ReentryDecision?
+  eliminatedIds     String[] // snapshot of eliminated players this round
+  resultJson        Json? // full counting pipeline result
+
+  @@unique([gameId, index])
+  @@index([gameId])
+  @@index([state])
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  roundId   String
+  round     Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  voterId   String
+  voter     Player   @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  targets   String[] // exactly 3 distinct playerIds
+  valid     Boolean  @default(true)
+  honorCode Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([roundId])
+  @@index([voterId])
+}
+
+model OuterAction {
+  id          String   @id @default(cuid())
+  roundId     String
+  round       Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  actorId     String
+  actor       Player   @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  type        String // 'block' | 'protection' | 'assign_task' | 'prophecy' | 'mini_challenge'
+  targetId    String? // for protection/assign_task/prophecy
+  payloadJson Json? // task/challenge details
+  declaredAt  DateTime @default(now())
+
+  @@index([roundId])
+  @@index([actorId])
+  @@index([type])
+}
+
+model Protection {
+  id        String   @id @default(cuid())
+  roundId   String
+  round     Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  targetId  String
+  target    Player   @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  source    String   @default("outer_action") // 'outer_action' | 'task_success'
+  createdAt DateTime @default(now())
+
+  @@index([roundId])
+  @@index([targetId])
+}
+
+model ChallengeAttempt {
+  id          String    @id @default(cuid())
+  roundId     String
+  round       Round     @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  challengeId String
+  mode        String // 'reentry' | 'protection_task'
+  startedById String
+  startedBy   Player    @relation(fields: [startedById], references: [id], onDelete: Cascade)
+  moderatorId String // must be an 'outer' player
+  moderator   Player    @relation("moderator", fields: [moderatorId], references: [id], onDelete: Cascade)
+  targetId    String? // if assign_task targets someone
+  target      Player?   @relation("target", fields: [targetId], references: [id], onDelete: SetNull)
+  status      String    @default("started") // 'started' | 'succeeded' | 'failed'
+  decidedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([roundId])
+  @@index([challengeId])
+  @@index([status])
+}
+
+model ReentryDecision {
+  id           String   @id @default(cuid())
+  roundId      String   @unique
+  round        Round    @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  qualifiedIds String[] // players who qualified this round
+  chosenId     String? // winner (if any)
+  method       String // 'outer_vote_open' | 'physical_coin_toss'
+  createdAt    DateTime @default(now())
+
+  @@index([roundId])
+}
+
+model EventLog {
+  id      String   @id @default(cuid())
+  gameId  String
+  game    Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  roundId String?
+  type    String // 'round_started' | 'vote_submitted' | 'blocks_applied' | 'tie_resolved' | ...
+  payload Json
+  at      DateTime @default(now())
+
+  @@index([gameId])
+  @@index([roundId])
+  @@index([type])
+}

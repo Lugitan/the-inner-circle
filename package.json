@@ -1,0 +1,34 @@
+{
+	"name": "the-inner-circle",
+	"private": true,
+	"version": "0.1.0",
+	"description": "Silvester Voting Game - Multiplayer Party Game",
+	"packageManager": "pnpm@10.26.2",
+	"scripts": {
+		"dev": "turbo run dev --filter=./apps/*",
+		"build": "turbo run build",
+		"test": "turbo run test",
+		"lint": "biome lint .",
+		"lint:write": "biome lint . --write",
+		"lint:fix": "biome lint . --fix",
+		"format": "biome format --write .",
+		"format:check": "biome check --apply-unsafe-fixes .",
+		"type-check": "turbo run type-check",
+		"db:migrate:dev": "cd packages/db && prisma migrate dev",
+		"db:migrate:deploy": "cd packages/db && prisma migrate deploy",
+		"db:seed": "cd packages/db && tsx src/seed.ts",
+		"db:studio": "cd packages/db && prisma studio"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.3.10",
+		"dotenv": "^17.2.3",
+		"lefthook": "^2.0.13",
+		"tsx": "^4.21.0",
+		"turbo": "^2.7.2",
+		"typescript": "^5.9.3"
+	},
+	"engines": {
+		"node": ">=20.0.0",
+		"pnpm": ">=9.0.0"
+	}
+}

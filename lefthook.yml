@@ -1,0 +1,19 @@
+version: 2
+
+pre-commit:
+  parallel: false
+  commands:
+    format:
+      glob: "**/*.{ts,tsx,js,jsx,json}"
+      run: biome format --write {staged_files}
+      stage_fixed: true
+
+pre-push:
+  parallel: true
+  commands:
+    lint:
+      run: biome lint .
+    type-check:
+      run: turbo run type-check
+    test:
+      run: turbo run test

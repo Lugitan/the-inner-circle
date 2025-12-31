@@ -1,0 +1,40 @@
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+# Copy root files
+COPY package.json package-lock.json turbo.json tsconfig.json ./
+
+# Copy packages
+COPY packages ./packages
+COPY apps/server ./apps/server
+
+# Install dependencies
+RUN npm ci
+
+# Build
+RUN npm run build --filter=server
+
+# Production image
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy root files
+COPY package.json package-lock.json ./
+
+# Copy node_modules from builder
+COPY --from=builder /app/node_modules ./node_modules
+
+# Copy packages
+COPY packages ./packages
+
+# Copy server dist
+COPY --from=builder /app/apps/server/dist ./apps/server/dist
+
+EXPOSE 3001
+
+ENV NODE_ENV=production
+ENV PORT=3001
+
+CMD ["node", "apps/server/dist/index.js"]

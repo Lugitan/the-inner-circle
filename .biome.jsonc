@@ -1,0 +1,63 @@
+{
+	"$schema": "https://biomejs.dev/schemas/latest/schema.json",
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"formatter": {
+		"enabled": true,
+		"formatWithErrors": false,
+		"indentStyle": "space",
+		"indentWidth": 2,
+		"lineEnding": "lf",
+		"lineWidth": 100
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
+			"style": {
+				"noImplicitBoolean": "error",
+				"noInferrableTypes": "warn",
+				"useAsConstAssertion": "error"
+			},
+			"suspicious": {
+				"noExplicitAny": "warn",
+				"noDoubleEquals": "error",
+				"noUnknownAtRules": "off"
+			},
+			"correctness": {
+				"noConstAssign": "error",
+				"noInvalidUseBeforeDeclaration": "error"
+			}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"trailingCommas": "es5",
+			"semicolons": "always",
+			"arrowParentheses": "always",
+			"quoteStyle": "single",
+			"jsxQuoteStyle": "double"
+		}
+	},
+	"json": {
+		"formatter": {
+			"indentWidth": 2,
+			"trailingCommas": "none",
+			"enabled": true
+		}
+	},
+	"css": {
+		"formatter": {
+			"indentStyle": "space",
+			"indentWidth": 2
+		},
+		"parser": {
+			"tailwindDirectives": true
+		}
+	}
+}

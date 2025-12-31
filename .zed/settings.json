@@ -1,0 +1,27 @@
+{
+	"languages": {
+		"CSS": {
+			"language_servers": ["tailwindcss-language-server"],
+			"formatter": { "language_server": { "name": "biome" } }
+		}
+	},
+	"lsp": {
+		"tailwindcss-language-server": {
+			"settings": {
+				"classFunctions": ["cva", "cx"],
+				"experimental": {
+					"classRegex": ["[cls|className]\\s\\:\\=\\s\"([^\"]*)"]
+				}
+			}
+		},
+		"vscode-css-language-server": {
+			"settings": {
+				"css": {
+					"lint": {
+						"unknownAtRules": "ignore"
+					}
+				}
+			}
+		}
+	}
+}
